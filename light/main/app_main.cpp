@@ -22,6 +22,7 @@
 #include "app_portal.h"
 #include "app_relay.h"
 #include "app_pairing.h"
+#include "app_softap.h"
 #include <app_reset.h>
 #if CHIP_DEVICE_CONFIG_ENABLE_THREAD
 #include <platform/ESP32/OpenthreadLauncher.h>
@@ -75,6 +76,9 @@ static void app_event_cb(const ChipDeviceEvent *event, intptr_t arg)
 
     case chip::DeviceLayer::DeviceEventType::kCommissioningComplete:
         ESP_LOGI(TAG, "Commissioning complete");
+#if CONFIG_IDF_TARGET_ESP32S2
+        app_softap_stop();
+#endif
         MEMORY_PROFILER_DUMP_HEAP_STAT("commissioning complete");
         break;
 
@@ -322,7 +326,11 @@ extern "C" void app_main()
 #if !CONFIG_IDF_TARGET_ESP32S2
     ESP_ERROR_CHECK(app_relay_start_switch());
 #endif
+#if CONFIG_IDF_TARGET_ESP32S2
+    ESP_ERROR_CHECK(app_softap_start());
+#else
     ESP_ERROR_CHECK(app_portal_start());
+#endif
 
 #if CONFIG_ENABLE_ENCRYPTED_OTA
     err = esp_matter_ota_requestor_encrypted_init(s_decryption_key, s_decryption_key_len);

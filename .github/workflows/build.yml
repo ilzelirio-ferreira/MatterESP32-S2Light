@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - master
+      - codex/matter-softap
   pull_request:
 
 permissions:

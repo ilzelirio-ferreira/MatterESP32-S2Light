@@ -23,3 +23,36 @@ python3 tools/fix_idf_usb_cdc.py
 idf.py set-target esp32s2
 idf.py build
 ```
+
+## Experimento Matter SoftAP
+
+Esta branch inicia o comissionamento pelo AP aberto `MATTER-DDD-VVVV-PPPP`
+em uma placa sem Wi-Fi salvo e sem fabric Matter. A senha de casa deve
+chegar na sessão Matter via Network Commissioning. O painel web não inicia.
+
+1. Baixe `light-firmware` da execução desta branch em **Actions** e use
+   `flash_args` para gravar por USB. Use uma placa de teste sem configuração
+   anterior. Apagar a flash de uma placa já configurada remove suas redes e
+   pareamentos.
+2. Abra o console USB a 115200 antes de reiniciar. Anote o SSID, o PIN de
+   oito dígitos, o discriminador e o QR indicado em `SetupQRCode`.
+3. No fluxo de referência, conecte o computador ao AP da placa e execute
+   o comando abaixo. Use um computador com dois caminhos de rede
+   (por exemplo, Ethernet na LAN do roteador e Wi-Fi ligado ao SoftAP) para
+   que o controlador encontre o dispositivo depois que ele entrar na LAN.
+   Consulte `chip-tool pairing softap` para conferir os argumentos da versão
+   instalada. O endereço IPv4 abaixo é para o teste direto por IP.
+4. Para testar a Alexa, comece novamente com uma placa sem rede salva e sem
+   fabric. Com o Echo na rede doméstica, escaneie o QR SoftAP no app Alexa
+   e observe o console USB. `Client joined Matter SoftAP` indica associação
+   ao AP. `Commissioning session started` indica que o controlador abriu
+   uma sessão Matter. `Station associated with operational Wi-Fi` indica
+   associação da placa à rede enviada. `Commissioning complete` confirma
+   o pareamento e encerra o AP. Evite publicar o QR ou o PIN em logs.
+
+~~~sh
+chip-tool pairing softap 1234 "SSID_2_4_GHZ" "SENHA" PIN DISCRIMINADOR 192.168.226.1 5540
+~~~
+
+O suporte da Alexa a esse fluxo é a hipótese do teste. O fluxo publicado
+pela Amazon usa Bluetooth LE. [Especificação do SoftAP Matter, seção 5.4.2.6](https://csa-iot.org/wp-content/uploads/2023/05/22-27349-002_matter-1-1-core-specification.pdf#page=255)
